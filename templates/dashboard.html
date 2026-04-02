@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Setu — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-page">
+
+<!-- THEME TOGGLE -->
+<div class="theme-toggle" id="themeToggle">
+  <button class="theme-btn active" data-theme-btn="light" onclick="setTheme('light')">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="5" fill="currentColor"/>
+      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    Light
+  </button>
+  <button class="theme-btn" data-theme-btn="dark" onclick="setTheme('dark')">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+      <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" fill="currentColor"/>
+    </svg>
+    Dark
+  </button>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <img src="/static/logo.jpeg" alt="Skill Setu Logo" class="nav-logo-img">
+      <span class="nav-brand">Skill Setu</span>
+    </a>
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="nav-links" id="navLinks">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/about" class="nav-link">About</a>
+      <a href="/dashboard" class="nav-cta" style="background:var(--surface-2);color:var(--text-1);box-shadow:none;border:1px solid var(--border);">Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<!-- DASHBOARD LAYOUT -->
+<div class="dashboard-layout">
+
+  <!-- INPUT PANEL -->
+  <aside class="input-panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Skill Analysis</h2>
+      <p class="panel-subtitle">Select your skills and target role to generate your personalized roadmap.</p>
+    </div>
+
+    <!-- SKILLS MULTI-SELECT -->
+    <div class="input-group">
+      <label class="input-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2a5 5 0 110 10A5 5 0 0112 2zM2 20c0-4 4.5-7 10-7s10 3 10 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Your Current Skills
+      </label>
+
+      <div class="skills-input-container" id="skillsContainer" onclick="document.getElementById('skillsTextInput').focus()">
+        <div class="skills-chips-wrap" id="chipsWrap">
+          <input
+            type="text"
+            id="skillsTextInput"
+            class="skills-text-input"
+            placeholder="Search and add skills..."
+            autocomplete="off"
+            spellcheck="false"
+          >
+        </div>
+        <div class="skills-dropdown" id="skillsDropdown"></div>
+      </div>
+
+      <!-- Hidden input for form submission -->
+      <input type="hidden" id="skills" value="">
+    </div>
+
+    <!-- ROLE SELECT -->
+    <div class="input-group">
+      <label class="input-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+          <path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Target Role
+      </label>
+
+      <!-- Custom Role Picker -->
+      <div class="role-picker" id="rolePicker">
+        <button type="button" class="role-trigger" id="roleTrigger">
+          <div class="role-trigger-icon" id="roleTriggerIcon">💼</div>
+          <span class="role-trigger-text" id="roleTriggerText">Select a Role</span>
+          <svg class="role-trigger-arrow" width="14" height="14" viewBox="0 0 12 12" fill="none">
+            <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="role-dropdown-panel" id="roleDropdownPanel">
+          {% for role in roles %}
+          <div class="role-dropdown-item" data-value="{{ role }}">
+            <div class="rdi-icon"></div>
+            <div class="rdi-info">
+              <div class="rdi-name">{{ role }}</div>
+              <div class="rdi-tag"></div>
+            </div>
+            <svg class="rdi-check" width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          {% endfor %}
+        </div>
+        <!-- Hidden select keeps backend compatibility -->
+        <select id="role" class="role-select-hidden">
+          {% for role in roles %}
+          <option value="{{ role }}">{{ role }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- GENERATE BUTTON -->
+    <button class="generate-btn" onclick="generatePath()" id="generateBtn">
+      <span class="btn-text">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Generate AI Insights
+      </span>
+      <span class="btn-loading" style="display:none;">
+        <div class="spin-ring"></div>
+        Analyzing...
+      </span>
+    </button>
+  </aside>
+
+  <!-- OUTPUT PANEL -->
+  <main class="output-panel" id="result">
+    <div class="output-placeholder">
+      <div class="placeholder-visual">
+        <div class="placeholder-ring"></div>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" style="color:var(--text-3)">
+          <path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3>Your AI Dashboard</h3>
+      <p>Select your current skills and target role on the left, then hit <strong>Generate AI Insights</strong> to see your personalized learning roadmap, gap analysis, timeline, and curated course recommendations.</p>
+    </div>
+  </main>
+
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
