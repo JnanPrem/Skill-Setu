@@ -4,7 +4,7 @@ Skill Setu is a web-based platform designed to help users analyze their skills, 
 
 ## Live Demo
 
-https://skill-setu-6a9e.onrender.com/
+https://skill-setu-mewc.onrender.com
 
 ## Features
 
